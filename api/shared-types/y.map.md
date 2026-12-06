@@ -70,7 +70,20 @@ Returns an [Iterator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Re
 Returns an [Iterator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration\_protocols) of keys only. This allows you to iterate through the keys only `for (const key of ymap.keys()) { ... }` or insert all keys into an array `Array.from(ymap.keys())`.
 
 **`ymap.clone(): Y.Map`**\
-Clone all values into a fresh Y.Map instance. The returned type can be included into the Yjs document.
+Copy the entries into a fresh Y.Map. The clone is not attached to a document yet. Insert it into a
+shared type that already belongs to a document before reading its contents.
+
+```javascript
+import * as Y from 'yjs'
+
+const doc = new Y.Doc()
+const original = doc.getMap('original')
+original.set('status', 'draft')
+
+const copy = original.clone()
+doc.getMap('copies').set('saved', copy)
+console.log(copy.get('status')) // => 'draft'
+```
 
 **`ymap.observe(function(YMapEvent, Transaction))`**\
 Registers a change observer that will be called synchronously every time this shared type is modified. In the case this type is modified in the observer call, the event listener will be called again after the current event listener returns.
