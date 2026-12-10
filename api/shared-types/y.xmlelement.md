@@ -8,25 +8,19 @@ description: A shared type that represents an XML node
 import * as Y from 'yjs'
 
 const ydoc = new Y.Doc()
+const fragment = ydoc.getXmlFragment('content')
+const yxmlElement = new Y.XmlElement('paragraph')
 
-// You can define a Y.XmlElement as a top-level type or a nested type
+// Insert the named element before editing or reading its contents.
+fragment.insert(0, [yxmlElement])
 
-// Method 1: Define a top-level type
-// Note that the nodeName is always "undefined"
-// when defining an XmlElement as a top-level type.
-const yxmlElement = ydoc.get('prop-name', Y.XmlElement)
-// Method 2: Define Y.XmlFragment that can be included into the Yjs document
-const yxmlNested = new Y.XmlElement('node-name')
-
-// Common methods
 const yxmlText = new Y.XmlText()
-yxmlFragment.insert(0, [yxmlText])
-yxmlFragment.firstChild === yxmlText
-yxmlFragment.insertAfter(yxmlText, [new Y.XmlElement('node-name')])
-yxmlFragment.get(0) === yxmlText // => true
+yxmlElement.insert(0, [yxmlText])
+yxmlText.insert(0, 'Hello')
+yxmlElement.setAttribute('lang', 'en')
 
-//show result in dev console
-console.log(yxmlFragment.toDOM())
+yxmlElement.firstChild === yxmlText // => true
+yxmlElement.toString() // => '<paragraph lang="en">Hello</paragraph>'
 ```
 
 ## API
@@ -64,37 +58,28 @@ Retrieve all XML attributes.
 The `yxmlElement.observe` callback fires `Y.XmlEvent` events that you can use to calculate the changes that happened during a transaction. We use an adaption of the [Quill delta format](https://quilljs.com/docs/delta/) to calculate insertions & deletions of child-elements. Changes on the xml-attributes are expressed using the same API from [Y.Map](y.map.md#observing-changes-y-mapevent).
 
 ```javascript
-yxmlFragment.observe(yxmlEvent => {
-  yxmlEvent.target === yarray // => true
+// Continue with the yxmlElement from the example above.
+yxmlElement.observe(event => {
+  console.log(event.target === yxmlElement) // => true
+  console.log(event.changes.delta) // Child insertions and deletions
 
-  // Observe when child-elements are added or deleted. 
-  // Log the Xml-Delta Format to calculate the difference to the last observe-event
-  console.log(yxmlEvent.changes.delta)
-
-  // Observe attribute changes.  
-  // Option 1: A set of keys that changed
-  yxmlEvent.keysChanged // => Set<strings>
-  // Option 2: Compute the differences
-  yxmlEvent.changes.keys // => Map<string, { action: 'add'|'update'|'delete', oldValue: any}>
-
-  // The change format is equivalent to the Y.MapEvent change format.
-  yxmlEvent.changes.keys.forEach((change, key) => {
+  event.changes.keys.forEach((change, key) => {
     if (change.action === 'add') {
-      console.log(`Attribute "${key}" was added. Initial value: "${ymap.get(key)}".`)
+      console.log(key, 'added', yxmlElement.getAttribute(key))
     } else if (change.action === 'update') {
-      console.log(`Attribute "${key}" was updated. New value: "${ymap.get(key)}". Previous value: "${change.oldValue}".`)
+      console.log(key, 'changed from', change.oldValue, 'to', yxmlElement.getAttribute(key))
     } else if (change.action === 'delete') {
-      console.log(`Attribute "${key}" was deleted. New value: undefined. Previous value: "${change.oldValue}".`)
+      console.log(key, 'removed', change.oldValue)
     }
   })
 })
 
-yxmlElement.insert(0, [new Y.XmlText()]) // => [{ insert: [yxmlText] }]
-yxmlElement.delete(0, 1) // [{ delete: 1 }]
+yxmlElement.insert(1, [new Y.XmlText()]) // => [{ retain: 1 }, { insert: [Y.XmlText] }]
+yxmlElement.delete(1, 1) // => [{ retain: 1 }, { delete: 1 }]
 
-yxmlElement.setAttribute('key', 'value') // Attribute "key" was added. Initial value: "undefined".
-yxmlElement.setAttribute('key', 'new value') // Attribute "key" was updated. New value: "new value". Previous value: "value"
-yxmlElement.deleteAttribute('key') // Attribute "key" was deleted. New value: undefined. Previous value: "new value"
+yxmlElement.setAttribute('key', 'value') // key added value
+yxmlElement.setAttribute('key', 'new value') // key changed from value to new value
+yxmlElement.removeAttribute('key') // key removed new value
 ```
 
 ### Y.XmlEvent API
