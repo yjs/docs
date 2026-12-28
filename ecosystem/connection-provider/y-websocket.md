@@ -78,8 +78,8 @@ wsOpts = {
   // I.e. params = { auth: "bearer" } will be transformed to "?auth=bearer"
   params: {}, // Object<string,string>
   // You may polyill the Websocket object (https://developer.mozilla.org/en-US/docs/Web/API/WebSocket).
-  // E.g. In nodejs, you could specify WebsocketPolyfill = require('ws')
-  WebsocketPolyfill: Websocket,
+  // E.g. In nodejs, you could specify WebSocketPolyfill = require('ws')
+  WebSocketPolyfill: WebSocket,
   // Specify an existing Awareness instance - see https://github.com/yjs/y-protocols
   awareness: new awarenessProtocol.Awareness(ydoc)
 }
@@ -114,6 +114,12 @@ wsOpts = {
 
 ## Websocket Server:
 
+The server lives in the separate [`@y/websocket-server`](https://github.com/yjs/y-websocket-server) package. Install version 0.1.1, which works with Yjs 13:
+
+```bash
+npm i @y/websocket-server@0.1.1
+```
+
 Start a y-websocket server:
 
 ```bash
@@ -127,7 +133,7 @@ Since npm symlinks the `y-websocket-server` executable from your local `./node_m
 Persist document updates in a LevelDB database. See [LevelDB Persistence](../database-provider/y-leveldb.md) for more information.
 
 ```bash
-PORT=1234 YPERSISTENCE=./dbDir node ./node_modules/y-websocket/bin/server.js
+PORT=1234 YPERSISTENCE=./dbDir npx y-websocket
 ```
 
 ### Websocket Server with HTTP callback
@@ -143,7 +149,7 @@ Can take the following environment variables:
 * `CALLBACK_OBJECTS` : JSON of shared objects to get data (`'{"SHARED_OBJECT_NAME":"SHARED_OBJECT_TYPE}'`)
 
 ```bash
-CALLBACK_URL=http://localhost:3000/ CALLBACK_OBJECTS='{"prosemirror":"XmlFragment"}' npm start
+CALLBACK_URL=http://localhost:3000/ CALLBACK_OBJECTS='{"prosemirror":"XmlFragment"}' npx y-websocket
 ```
 
 This sends a debounced callback to `localhost:3000` 2 seconds after receiving an update (default `DEBOUNCE_WAIT`) with the data of an XmlFragment named `"prosemirror"` in the body.
